@@ -139,6 +139,7 @@ public class CustomerPanel extends JPanel {
         menuTable.getColumnModel().getColumn(4).setPreferredWidth(215);
         menuTable.getColumnModel().getColumn(5).setPreferredWidth(62);
         menuTable.setFillsViewportHeight(true);
+        menuTable.setRowHeight(36);
         JScrollPane menuScroll = new JScrollPane(menuTable);
         UiTheme.styleScrollPane(menuScroll);
         menuScroll.setPreferredSize(new Dimension(0, 220));
@@ -173,6 +174,7 @@ public class CustomerPanel extends JPanel {
         cartTable.getColumnModel().getColumn(3).setPreferredWidth(65);
         cartTable.getColumnModel().getColumn(4).setPreferredWidth(68);
         cartTable.setFillsViewportHeight(true);
+        cartTable.setRowHeight(36);
         JScrollPane cartScroll = new JScrollPane(cartTable);
         UiTheme.styleScrollPane(cartScroll);
         cartScroll.setPreferredSize(new Dimension(0, 110));
@@ -199,39 +201,36 @@ public class CustomerPanel extends JPanel {
         cartBtnRow.add(removeBtn);
         cartBtnRow.add(clearBtn);
 
-        JPanel checkoutForm = new JPanel(new GridLayout(6, 2, 8, 4));
+        JPanel checkoutForm = new JPanel(new GridLayout(3, 2, 12, 8));
         checkoutForm.setOpaque(false);
-        checkoutForm.setBorder(BorderFactory.createEmptyBorder(4, 2, 4, 2));
-        checkoutForm.add(new JLabel("Customer Name:"));
-        checkoutForm.add(customerNameField);
-        checkoutForm.add(new JLabel("Delivery Address:"));
-        checkoutForm.add(addressField);
-        checkoutForm.add(new JLabel("Distance (km):"));
-        checkoutForm.add(distanceField);
-        checkoutForm.add(new JLabel("Delivery Strategy:"));
-        checkoutForm.add(feeStrategyCombo);
-        checkoutForm.add(new JLabel("Payment Method:"));
-        checkoutForm.add(paymentMethodCombo);
-        checkoutForm.add(new JLabel("Card / Wallet Ref:"));
-        checkoutForm.add(paymentRefField);
+        checkoutForm.setBorder(BorderFactory.createEmptyBorder(4, 2, 8, 2));
+        checkoutForm.add(createCheckoutField("Customer Name", customerNameField));
+        checkoutForm.add(createCheckoutField("Delivery Address", addressField));
+        checkoutForm.add(createCheckoutField("Distance (km)", distanceField));
+        checkoutForm.add(createCheckoutField("Delivery Strategy", feeStrategyCombo));
+        checkoutForm.add(createCheckoutField("Payment Method", paymentMethodCombo));
+        checkoutForm.add(createCheckoutField("Card / Wallet Reference", paymentRefField));
 
-        JPanel totalsBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
+        JPanel totalsBar = new JPanel(new GridLayout(1, 4, 8, 0));
         totalsBar.setOpaque(false);
-        totalsBar.add(new JLabel("Subtotal:"));
+        totalsBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(226, 232, 240)));
         subtotalLabel.setFont(UiTheme.BOLD_FONT);
-        totalsBar.add(subtotalLabel);
-        totalsBar.add(new JLabel("Delivery:"));
         feeLabel.setFont(UiTheme.BOLD_FONT);
-        totalsBar.add(feeLabel);
-        totalsBar.add(new JLabel("Total:"));
+        totalsBar.add(createTotalCell("Subtotal", subtotalLabel));
+        totalsBar.add(createTotalCell("Delivery", feeLabel));
         totalLabel.setFont(UiTheme.SECTION_FONT);
         totalLabel.setForeground(UiTheme.PRIMARY);
-        totalsBar.add(totalLabel);
+        totalsBar.add(createTotalCell("Total", totalLabel));
 
         JButton placeOrderBtn = UiTheme.successButton("Place Order");
         placeOrderBtn.setToolTipText("Facade Pattern: validates cart, pays, creates ticket, assigns rider & saves");
         placeOrderBtn.addActionListener(e -> handlePlaceOrder());
-        totalsBar.add(placeOrderBtn);
+        JPanel orderButtonCell = new JPanel(new BorderLayout());
+        orderButtonCell.setOpaque(false);
+        orderButtonCell.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
+        placeOrderBtn.setPreferredSize(new Dimension(150, 38));
+        orderButtonCell.add(placeOrderBtn, BorderLayout.CENTER);
+        totalsBar.add(orderButtonCell);
 
         feeStrategyCombo.addActionListener(e -> refreshTotals());
         distanceField.addActionListener(e -> refreshTotals());
@@ -245,7 +244,7 @@ public class CustomerPanel extends JPanel {
         cartPanel.add(cartSouth, BorderLayout.SOUTH);
 
         JSplitPane middleSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, menuPanel, cartPanel);
-        middleSplit.setResizeWeight(0.52);
+        middleSplit.setResizeWeight(0.50);
         middleSplit.setContinuousLayout(true);
         middleSplit.setMinimumSize(new Dimension(0, 390));
         UiTheme.styleSplitPane(middleSplit);
@@ -261,6 +260,7 @@ public class CustomerPanel extends JPanel {
         historyTable = new JTable(historyModel);
         UiTheme.styleTable(historyTable);
         historyTable.setFillsViewportHeight(true);
+        historyTable.setRowHeight(36);
         historyTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showOrderTracking();
@@ -276,6 +276,8 @@ public class CustomerPanel extends JPanel {
         trackingArea.setForeground(UiTheme.TEXT_DARK);
         trackingArea.setLineWrap(true);
         trackingArea.setWrapStyleWord(true);
+        trackingArea.setBackground(new Color(248, 250, 252));
+        trackingArea.setText("Select an order to view its live tracking details.");
         trackingArea.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         JScrollPane trackingScroll = new JScrollPane(trackingArea);
         UiTheme.styleScrollPane(trackingScroll);
@@ -308,9 +310,9 @@ public class CustomerPanel extends JPanel {
         // Set balanced divider positions after the window has been laid out.
         // This prevents the cards from leaving large unused gaps at common window sizes.
         SwingUtilities.invokeLater(() -> {
-            middleSplit.setDividerLocation(0.52);
+            middleSplit.setDividerLocation(0.50);
             bottomSplit.setDividerLocation(0.62);
-            mainSplit.setDividerLocation(0.70);
+            mainSplit.setDividerLocation(0.68);
         });
 
         brandCombo.addActionListener(e -> {
@@ -321,6 +323,30 @@ public class CustomerPanel extends JPanel {
 
         context.addRefreshListener(this::refreshAll);
         refreshAll();
+    }
+
+    private JPanel createCheckoutField(String labelText, java.awt.Component component) {
+        JPanel fieldPanel = new JPanel(new BorderLayout(0, 5));
+        fieldPanel.setOpaque(false);
+        JLabel label = new JLabel(labelText);
+        label.setFont(UiTheme.SMALL_FONT);
+        label.setForeground(UiTheme.TEXT_MUTED);
+        fieldPanel.add(label, BorderLayout.NORTH);
+        fieldPanel.add(component, BorderLayout.CENTER);
+        return fieldPanel;
+    }
+
+    private JPanel createTotalCell(String labelText, JLabel valueLabel) {
+        JPanel cell = new JPanel(new GridLayout(2, 1, 0, 2));
+        cell.setOpaque(false);
+        cell.setBorder(BorderFactory.createEmptyBorder(8, 6, 4, 6));
+        JLabel label = new JLabel(labelText);
+        label.setFont(UiTheme.SMALL_FONT);
+        label.setForeground(UiTheme.TEXT_MUTED);
+        valueLabel.setForeground(UiTheme.TEXT_DARK);
+        cell.add(label);
+        cell.add(valueLabel);
+        return cell;
     }
 
     private void loadSelectedBrandMenu() {
@@ -493,7 +519,7 @@ public class CustomerPanel extends JPanel {
     private void showOrderTracking() {
         int row = historyTable.getSelectedRow();
         if (row < 0) {
-            trackingArea.setText("");
+            trackingArea.setText("Select an order to view its live tracking details.");
             return;
         }
         String orderId = (String) historyModel.getValueAt(row, 0);
@@ -542,6 +568,6 @@ public class CustomerPanel extends JPanel {
                     o.getCreatedAt()
             });
         }
-        trackingArea.setText("");
+        trackingArea.setText("Select an order to view its live tracking details.");
     }
 }
