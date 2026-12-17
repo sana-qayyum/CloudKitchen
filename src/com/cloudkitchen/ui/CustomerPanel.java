@@ -30,6 +30,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 /**
@@ -137,9 +138,10 @@ public class CustomerPanel extends JPanel {
         menuTable.getColumnModel().getColumn(3).setPreferredWidth(62);
         menuTable.getColumnModel().getColumn(4).setPreferredWidth(215);
         menuTable.getColumnModel().getColumn(5).setPreferredWidth(62);
+        menuTable.setFillsViewportHeight(true);
         JScrollPane menuScroll = new JScrollPane(menuTable);
         UiTheme.styleScrollPane(menuScroll);
-        menuScroll.setPreferredSize(new Dimension(0, 240));
+        menuScroll.setPreferredSize(new Dimension(0, 220));
 
         JPanel menuPanel = UiTheme.cardPanel("Brand Menu");
         menuPanel.add(menuScroll, BorderLayout.CENTER);
@@ -170,10 +172,11 @@ public class CustomerPanel extends JPanel {
         cartTable.getColumnModel().getColumn(2).setPreferredWidth(45);
         cartTable.getColumnModel().getColumn(3).setPreferredWidth(65);
         cartTable.getColumnModel().getColumn(4).setPreferredWidth(68);
+        cartTable.setFillsViewportHeight(true);
         JScrollPane cartScroll = new JScrollPane(cartTable);
         UiTheme.styleScrollPane(cartScroll);
-        cartScroll.setPreferredSize(new Dimension(0, 120));
-        cartScroll.setMinimumSize(new Dimension(0, 100));
+        cartScroll.setPreferredSize(new Dimension(0, 110));
+        cartScroll.setMinimumSize(new Dimension(0, 90));
 
         JPanel cartPanel = UiTheme.cardPanel("Shopping Cart & Checkout");
         JPanel cartTableWrap = new JPanel(new BorderLayout(4, 4));
@@ -243,7 +246,8 @@ public class CustomerPanel extends JPanel {
 
         JSplitPane middleSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, menuPanel, cartPanel);
         middleSplit.setResizeWeight(0.52);
-        middleSplit.setMinimumSize(new Dimension(0, 420));
+        middleSplit.setContinuousLayout(true);
+        middleSplit.setMinimumSize(new Dimension(0, 390));
         UiTheme.styleSplitPane(middleSplit);
 
         // Bottom: Order Tracking & History
@@ -256,6 +260,7 @@ public class CustomerPanel extends JPanel {
         };
         historyTable = new JTable(historyModel);
         UiTheme.styleTable(historyTable);
+        historyTable.setFillsViewportHeight(true);
         historyTable.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting()) {
                 showOrderTracking();
@@ -263,15 +268,18 @@ public class CustomerPanel extends JPanel {
         });
         JScrollPane historyScroll = new JScrollPane(historyTable);
         UiTheme.styleScrollPane(historyScroll);
-        historyScroll.setPreferredSize(new Dimension(0, 130));
+        historyScroll.setPreferredSize(new Dimension(0, 150));
+        historyTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
         trackingArea.setEditable(false);
         trackingArea.setFont(UiTheme.BODY_FONT);
         trackingArea.setForeground(UiTheme.TEXT_DARK);
+        trackingArea.setLineWrap(true);
+        trackingArea.setWrapStyleWord(true);
         trackingArea.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         JScrollPane trackingScroll = new JScrollPane(trackingArea);
         UiTheme.styleScrollPane(trackingScroll);
-        trackingScroll.setPreferredSize(new Dimension(0, 130));
+        trackingScroll.setPreferredSize(new Dimension(0, 150));
 
         JPanel historyLeft = UiTheme.cardPanel("Order History (Saved Locally)");
         historyLeft.add(historyScroll, BorderLayout.CENTER);
@@ -286,14 +294,24 @@ public class CustomerPanel extends JPanel {
         trackingRight.add(trackingScroll, BorderLayout.CENTER);
 
         JSplitPane bottomSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, historyLeft, trackingRight);
-        bottomSplit.setResizeWeight(0.6);
-        bottomSplit.setMinimumSize(new Dimension(0, 185));
+        bottomSplit.setResizeWeight(0.62);
+        bottomSplit.setContinuousLayout(true);
+        bottomSplit.setMinimumSize(new Dimension(0, 180));
         UiTheme.styleSplitPane(bottomSplit);
 
         JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, middleSplit, bottomSplit);
-        mainSplit.setResizeWeight(0.68);
+        mainSplit.setResizeWeight(0.70);
+        mainSplit.setContinuousLayout(true);
         UiTheme.styleSplitPane(mainSplit);
         add(mainSplit, BorderLayout.CENTER);
+
+        // Set balanced divider positions after the window has been laid out.
+        // This prevents the cards from leaving large unused gaps at common window sizes.
+        SwingUtilities.invokeLater(() -> {
+            middleSplit.setDividerLocation(0.52);
+            bottomSplit.setDividerLocation(0.62);
+            mainSplit.setDividerLocation(0.70);
+        });
 
         brandCombo.addActionListener(e -> {
             if (brandCombo.getSelectedItem() != null) {
